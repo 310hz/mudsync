@@ -459,15 +459,11 @@ class FileBrowser:
                             srs = self._rel_str_cached(sibling)
                             if srs not in self.project_config.excludes:
                                 self.project_config.excludes.append(srs)
-                if self._is_dir_cached(path):
-                    to_remove = [e for e in self.project_config.excludes if e.startswith(prefix)]
-                    for e in to_remove:
-                        self.project_config.excludes.remove(e)
-            self.project_config.data_includes.append(rs)
             if self._is_dir_cached(path):
-                to_remove = [e for e in self.project_config.data_includes if e.startswith(prefix)]
-                for e in to_remove:
-                    self.project_config.data_includes.remove(e)
+                for rules in (self.project_config.excludes, self.project_config.data_includes):
+                    for e in [e for e in rules if e.startswith(prefix)]:
+                        rules.remove(e)
+            self.project_config.data_includes.append(rs)
 
         self._sync_sets()
         self._invalidate_state_cache(path)
